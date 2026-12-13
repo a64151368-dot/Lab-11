@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Експериментальна робота № 4. Вимірювання індуктивності котушки · 11 клас</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;700;800&display=swap">
+<style>
+
+:root{
+  color-scheme:light;
+  --ink:#1B1440; --mute:#5d5878; --gold:#FFC93C; --gold-deep:#E89A10; --violet:#7B3FE4;
+  --desk:#e9d3ad; --desk2:#d9bd8e; --paper:#fffdf6; --line:#d8cdb4; --grid:#d9e3ef;
+  --teal:#0f7f78; --rust:#b5523b;
+  --f-display:"Russo One","Arial Black",Impact,sans-serif;
+  --f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --sheetW:460px; --handle:54px;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:16px/1.5 var(--f-body);color:var(--ink);background:#2F6FD6;overflow:hidden;
+  -webkit-tap-highlight-color:transparent}
+.app{position:fixed;inset:0;display:flex;flex-direction:column}
+.top{flex:none;display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));
+  padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));
+  background:var(--ink);color:#fff}
+.top a.back{flex:none;color:var(--ink);background:var(--gold);border:2px solid #000;border-radius:10px;
+  padding:5px 10px;font:800 14px/1 var(--f-body);text-decoration:none;box-shadow:0 3px 0 var(--gold-deep)}
+.top h1{margin:0;font:400 clamp(14px,2vw,20px)/1.15 var(--f-display);letter-spacing:.02em;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.top h1 small{font:800 12px var(--f-body);opacity:.7;display:block;letter-spacing:.06em;text-transform:uppercase}
+.top button{flex:none}
+button{font:800 14px/1 var(--f-body);border:2px solid var(--ink);border-radius:10px;padding:9px 12px;
+  background:#fff;color:var(--ink);cursor:pointer}
+button:active{transform:translateY(1px)}
+button.pri{background:var(--gold);box-shadow:0 3px 0 var(--gold-deep)}
+.main{position:relative;flex:1;min-height:0}
+.scene-wrap{position:absolute;inset:0;right:var(--sheetW);background:
+  radial-gradient(ellipse at 50% 0%,#f8ecd6 0,#ecd9b6 60%,#dcc195 100%);transition:right .35s ease}
+.app.closed .scene-wrap{right:0}
+#scene{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#scene .it{cursor:grab}
+#scene .src{cursor:copy}
+#scene.dragging,#scene.dragging .it{cursor:grabbing}
+
+/* ---------- worksheet that slides up ---------- */
+.sheet{position:absolute;top:0;right:0;bottom:0;width:var(--sheetW);display:flex;flex-direction:column;
+  background:var(--paper);border-left:3px solid var(--ink);box-shadow:-10px 0 30px rgba(0,0,0,.18);
+  transition:transform .35s ease;z-index:5}
+.app.closed .sheet{transform:translateY(calc(100% - var(--handle)))}
+.handle{flex:none;height:var(--handle);display:flex;align-items:center;gap:10px;padding:0 14px;
+  background:var(--violet);color:#fff;border:0;border-radius:0;width:100%;cursor:pointer;
+  font:400 17px/1 var(--f-display);letter-spacing:.03em;text-align:left}
+.handle .arr{margin-left:auto;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.2);
+  display:grid;place-items:center;transition:transform .3s}
+.app.closed .handle .arr{transform:rotate(180deg)}
+.handle .grip{display:none}
+.app.closed .sheet{border-radius:16px 0 0 0}
+.tabs{flex:none;display:flex;gap:4px;padding:8px 8px 0;background:#efe5cf;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:2px solid var(--ink);border-bottom:0;border-radius:10px 10px 0 0;padding:8px 11px;
+  background:#e3d5b5;font:800 13px/1 var(--f-body)}
+.tab[aria-selected="true"]{background:var(--paper)}
+.body{flex:1;overflow:auto;padding:14px 16px 40px;border-top:2px solid var(--ink);-webkit-overflow-scrolling:touch}
+.pane{display:none}.pane.on{display:block}
+.pane h2{font:400 19px/1.2 var(--f-display);margin:4px 0 10px}
+.pane h3{font:900 15px/1.3 var(--f-body);margin:16px 0 6px}
+.pane p,.pane li{font-size:15px}
+.pane ol{padding-left:20px;margin:6px 0}
+.pane li{margin:4px 0}
+.note{font-size:13px!important;color:var(--mute);border-left:4px solid var(--gold);padding:2px 10px;margin:6px 0}
+.who{display:grid;grid-template-columns:80px 1fr;gap:6px 8px;align-items:center;margin-bottom:12px;
+  background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px}
+.who label{font-weight:800;font-size:13px}
+input.f,textarea.f{width:100%;font:16px/1.4 var(--f-body);color:var(--ink);background:#fff;
+  border:1.5px solid #b9ac8e;border-radius:8px;padding:8px 9px}
+input.f:focus,textarea.f:focus{outline:3px solid var(--violet);outline-offset:0;border-color:var(--violet)}
+textarea.f{min-height:96px;resize:vertical}
+textarea.grid{background-color:#fff;background-image:linear-gradient(var(--grid) 1px,transparent 1px),
+  linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;line-height:22px;
+  padding:0 8px;min-height:176px;background-attachment:local}
+.tw{overflow-x:auto;margin:0 -4px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1.5px solid #9c9074;padding:4px;vertical-align:middle}
+th{background:#f3e6c4;font-weight:800;font-size:12.5px;line-height:1.2}
+td.n{text-align:center;font-weight:800;width:34px}
+td input.f{padding:7px 6px;font-size:15px;border-color:transparent;background:#fffef8;border-radius:6px}
+td input.f:focus{border-color:var(--violet)}
+tr.ex td{color:var(--mute);font-style:italic;font-size:13px}
+.q{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px}
+.q p{margin:0 0 8px}
+.check{list-style:none;padding:0}
+.check li{display:flex;gap:8px;align-items:center}
+.check .d{width:20px;height:20px;border-radius:50%;border:2px solid var(--ink);flex:none;display:grid;place-items:center;font-size:12px}
+.check .d.y{background:var(--gold)}
+.code{font:400 18px var(--f-display);letter-spacing:.1em;background:var(--ink);color:var(--gold);padding:3px 10px;border-radius:8px}
+.miniq{width:100%;height:auto;display:block;background:#f7efdd;border-radius:10px;margin:6px 0 10px}
+.toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:#fff;
+  padding:8px 14px;border-radius:10px;font-weight:800;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+
+/* ---------- phone / narrow: bottom sheet ---------- */
+@media (max-width:900px){
+  :root{--sheetW:0px;--handle:58px}
+  .scene-wrap{right:0;bottom:var(--handle)}
+  .sheet{left:0;width:auto;top:auto;height:min(78%,calc(100% - 70px));border-left:0;border-top:3px solid var(--ink);
+    border-radius:18px 18px 0 0;overflow:hidden;box-shadow:0 -10px 30px rgba(0,0,0,.25);padding-bottom:env(safe-area-inset-bottom)}
+  .app.closed .sheet{transform:translateY(calc(100% - var(--handle) - env(safe-area-inset-bottom)));border-radius:18px 18px 0 0}
+  .handle{position:relative;padding-top:6px}
+  .handle .grip{display:block;position:absolute;left:50%;top:6px;transform:translateX(-50%);width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.55)}
+  .top h1 small{display:none}
+  .top .rs-label{display:none}
+  .who{grid-template-columns:1fr}
+  .body{padding:12px 12px 40px}
+  table.mt thead{display:none}
+  table.mt,table.mt tbody,table.mt tr,table.mt td{display:block;width:100%;border:0}
+  table.mt tr{border:1.5px solid #9c9074;border-radius:10px;margin:0 0 10px;padding:6px 8px;background:#fff}
+  table.mt td{padding:3px 0}
+  table.mt td.n{width:auto;text-align:left}
+  table.mt td.n::before{content:"Дослід № "}
+  table.mt td[data-h]::before{content:attr(data-h);display:block;font-size:12px;font-weight:800;color:var(--mute);font-style:normal}
+  table.mt td input.f{border-color:#c9bda2}
+}
+@media (max-width:900px) and (orientation:landscape) and (max-height:500px){
+  .sheet{height:calc(100% - 10px)}
+  .top{padding-top:4px;padding-bottom:4px}
+}
+
+/* ---------- teacher key + print ---------- */
+.modal{position:fixed;inset:0;background:rgba(10,8,40,.6);display:none;place-items:center;z-index:20;padding:16px}
+.modal.on{display:grid}
+.modal .box{background:#fff;border-radius:14px;padding:18px;max-width:420px;width:100%;border:3px solid var(--ink)}
+#report{display:none}
+/* ---------- answer widget: type / handwrite / photo ---------- */
+.aw{border:1.5px solid #b9ac8e;border-radius:10px;background:#fff;overflow:hidden}
+.aw-tabs{display:flex;border-bottom:1.5px solid #b9ac8e;background:#f3ead6}
+.aw-tabs button{flex:1;border:0;border-radius:0;background:transparent;padding:10px 4px;font:800 13px/1.15 var(--f-body);
+  color:var(--mute);border-right:1px solid #d8cdb4;min-height:46px;box-shadow:none}
+.aw-tabs button:last-child{border-right:0}
+.aw-tabs button[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:inset 0 -3px 0 var(--violet)}
+.aw-tabs .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--teal);margin-left:5px;vertical-align:middle;visibility:hidden}
+.aw-tabs .dot.on{visibility:visible}
+.aw-p{display:none;padding:8px}.aw-p.on{display:block}
+.aw-p textarea.f{border:0;border-radius:6px}
+.aw-p textarea.f:focus{outline:2px solid var(--violet)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tools button{padding:7px 9px;font-size:13px;min-height:38px}
+.tools button.sel{background:var(--gold);box-shadow:0 2px 0 var(--gold-deep)}
+.tools .sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;border:1.5px solid #0003}
+.cv-wrap{position:relative;border:1.5px dashed #b9ac8e;border-radius:8px;overflow:hidden;background-color:#fff;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px)}
+.cv-wrap canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+.ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}
+.ph{position:relative;border:1.5px solid #b9ac8e;border-radius:8px;overflow:hidden;background:#fff;aspect-ratio:3/4}
+.ph img{width:100%;height:100%;object-fit:contain;display:block}
+.ph .pb{position:absolute;top:4px;right:4px;display:flex;gap:4px}
+.ph .pb button{padding:4px 9px;min-height:34px;font-size:15px;background:rgba(255,255,255,.94)}
+.add-ph{display:flex;gap:8px;flex-wrap:wrap}
+.add-ph label{position:relative;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font:800 14px/1 var(--f-body);border:2px solid var(--ink);
+  border-radius:10px;padding:11px 12px;background:var(--gold);box-shadow:0 3px 0 var(--gold-deep)}
+.add-ph label.alt{background:#fff;box-shadow:none}
+.add-ph input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.pdfbox{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:14px;margin:14px 0}
+.pdfbox .big{width:100%;padding:15px;font-size:17px}
+.pdfbox .big:disabled{opacity:.6}
+.pdfout{display:none;margin-top:12px;gap:8px;flex-wrap:wrap}
+.pdfout.on{display:flex}
+.pdfout a,.pdfout button{flex:1 1 140px;text-align:center;text-decoration:none;font:800 15px/1.1 var(--f-body);border:2px solid var(--ink);
+  border-radius:10px;padding:12px;background:#fff;color:var(--ink)}
+.pdfout a.pri{background:var(--gold);box-shadow:0 3px 0 var(--gold-deep)}
+.status{font-weight:800;font-size:14px;margin:8px 0 0;min-height:1.2em}
+.status.err{color:var(--rust)}
+
+/* ---------- 11 клас: власні доповнення ---------- */
+:root{--ink:#14213d;--violet:#2563eb;--gold:#ffc23c;--gold-deep:#d99413;--paper:#fbfcff;--line:#d5dcea;--grid:#dde6f3;
+  --f-display:"Unbounded","Arial Black",sans-serif;--f-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif}
+.scene-wrap{background:#9cc9f5;background-image:linear-gradient(rgba(255,255,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.22) 1px,transparent 1px);background-size:28px 28px}
+.top h1{font-size:clamp(13px,1.6vw,18px)}
+.tab{background:#e3e9f5}
+th{background:#e8eefb}
+.note{border-left-color:var(--violet)}
+.ctrl{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:3;max-width:calc(100% - 20px)}
+.ctrl button{min-height:42px;padding:8px 12px;font-size:14px;background:#fff;box-shadow:0 2px 0 #0002}
+.ctrl button.on{background:var(--gold)}
+.ctrl .clock{align-self:center;background:#14213dcc;color:#fff;border-radius:8px;padding:8px 10px;font:700 13px/1 var(--f-body);width:98px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.adv{position:absolute;left:10px;top:62px;z-index:3;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;width:min(300px,calc(100% - 20px));display:none}
+.adv.on{display:block}
+.adv h4{margin:0 0 6px;font:800 14px var(--f-body)}
+.menu{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:4;background:#e9f1ff;border:2px solid var(--ink);border-radius:14px;
+  padding:10px 12px;display:none;gap:14px;flex-wrap:wrap;align-items:flex-end;width:max-content;max-width:calc(100% - 20px);box-shadow:0 8px 24px #0003}
+.menu.on{display:flex}
+.menu .x{position:absolute;top:-14px;right:-10px;width:32px;height:32px;padding:0;border-radius:50%;background:#fff}
+.rng{display:flex;flex-direction:column;gap:4px;min-width:220px}
+.rng label{font:800 13px var(--f-body)}
+.rng .val{display:inline-block;background:#fff;border:1.5px solid #9fb0cc;border-radius:6px;padding:2px 8px;font-weight:800;margin-left:6px;min-width:76px;text-align:center}
+.rng .r{display:flex;gap:6px;align-items:center}
+.rng button{padding:0;width:34px;height:34px;border-radius:8px;font-size:14px}
+.rng input[type=range]{flex:1;accent-color:var(--violet);min-width:120px;height:30px}
+.menu .info{font:700 14px var(--f-body);align-self:center}
+.mf{font-family:"Times New Roman",Georgia,serif;font-style:italic;font-size:19px;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-style:italic}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+.fbox{text-align:center;margin:8px 0;font-family:"Times New Roman",Georgia,serif;font-size:20px}
+.dtab{width:100%;border-collapse:collapse;font-size:14px}
+.dtab th{font-size:12px;line-height:1.2}
+.dtab td input.f{min-width:0;text-align:center;padding:7px 4px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;margin:10px 0}
+.kv label{font-weight:800;font-size:14px}
+.kv .f{max-width:200px}
+@media (max-width:900px){.ctrl{left:6px;top:6px;gap:4px}.ctrl button{min-height:40px;padding:6px 8px;font-size:13px}.ctrl .clock{width:84px;padding:7px 4px;font-size:12px}.menu{bottom:8px}.rng{min-width:0;width:100%}.menu{width:calc(100% - 16px)}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <a class="back" href="index.html" aria-label="До списку робіт">←</a>
+    <h1><small>Експериментальна робота № 4 · 11 клас</small>Вимірювання індуктивності котушки</h1>
+    <button id="resetBtn" title="Розібрати коло і прибрати прилади">↺ <span class="rs-label">Розібрати коло</span></button>
+  </header>
+  <div class="main">
+    <div class="scene-wrap">
+      <svg id="scene" aria-label="Віртуальна лабораторія: коло змінного струму з котушкою"></svg>
+      <div class="ctrl">
+        <button id="playBtn" title="Пуск / пауза">❚❚ Пауза</button>
+        <button id="stepBtn" title="Крок уперед">▶| Крок</button>
+        <span class="clock" id="clock">t = 0,00 с</span>
+        <button id="advBtn" title="Додаткові налаштування">➕ Додатково</button>
+      </div>
+      <div class="adv" id="adv">
+        <h4>Додатково</h4>
+        <div class="rng"><label>Опір джерела <span class="val" id="rsVal"></span></label>
+          <div class="r"><button type="button" data-d="-1">◀</button><input type="range" id="rs" min="0" max="10" step="0.5"><button type="button" data-d="1">▶</button></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mute)"><span>мізерний</span><span>10 Ом</span></div></div>
+      </div>
+      <div class="menu" id="menu"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <aside class="sheet" id="sheet" aria-label="Робочий зошит">
+      <button class="handle" id="handle" aria-expanded="true"><span class="grip"></span>📒 Робочий зошит<span class="arr">▼</span></button>
+      <div class="tabs" role="tablist" id="tabs">
+        <button class="tab" role="tab" data-p="p1" aria-selected="true">Хід роботи</button>
+        <button class="tab" role="tab" data-p="p2" aria-selected="false">Експеримент</button>
+        <button class="tab" role="tab" data-p="p3" aria-selected="false">Опрацювання</button>
+        <button class="tab" role="tab" data-p="p4" aria-selected="false">Висновок</button>
+        <button class="tab" role="tab" data-p="p5" aria-selected="false">Запитання</button>
+        <button class="tab" role="tab" data-p="p6" aria-selected="false">Творче</button>
+        <button class="tab" role="tab" data-p="p7" aria-selected="false">Здати</button>
+      </div>
+      <div class="body" id="sheetBody">
+
+        <section class="pane on" id="p1">
+          <div class="who">
+            <label for="w_cls">Клас</label><input class="f" id="w_cls" data-k="cls" autocomplete="off">
+            <label for="w_name">Прізвище та ім’я</label><input class="f" id="w_name" data-k="name" autocomplete="off">
+            <label for="w_date">Дата</label><input class="f" id="w_date" data-k="date" type="date">
+          </div>
+          <p><b>Тема.</b> Вимірювання індуктивності котушки.</p>
+          <p><b>Мета:</b> експериментально визначити індуктивність котушки та порівняти із номінальним значенням.</p>
+          <p><b>Обладнання:</b> інтерактивна модель на цій сторінці (регульоване джерело змінної напруги, вольтметр і амперметр змінного струму, котушка змінної індуктивності, осцилографи, ключ, з’єднувальні дроти).</p>
+          <h3>Теоретичні відомості</h3>
+          <p>Повний опір кола, яке містить активний, індуктивний і ємнісний опори, обчислюють за формулою:</p>
+          <p class="fbox"><i>Z</i> = √(<i>R</i>² + (<i>X<sub>L</sub></i> − <i>X<sub>C</sub></i>)²)</p>
+          <p>Якщо ємнісний опір <i>X<sub>C</sub></i> відсутній, а активний опір <i>R</i> набагато менший за індуктивний опір котушки <i>X<sub>L</sub></i>, то ємнісним і активним опором можна знехтувати. Тоді повний опір кола дорівнює:</p>
+          <p class="fbox"><i>Z</i> = <i>X<sub>L</sub></i> = 2π<i>νL</i></p>
+          <p>Для визначення <b>повного опору <i>Z</i></b> можна використовувати закон Ома для ділянки кола, вимірявши амплітудне значення змінної напруги на кінцях котушки <i>U</i><sub>max</sub> і амплітудне значення сили струму <i>I</i><sub>max</sub> в ній:</p>
+          <p class="fbox"><i>X<sub>L</sub></i> = <span class="frac"><span>U<sub>д</sub></span><span>I<sub>д</sub></span></span> = <span class="frac"><span>U<sub>max</sub>/√2</span><span>I<sub>max</sub>/√2</span></span> = <span class="frac"><span>U<sub>max</sub></span><span>I<sub>max</sub></span></span></p>
+          <p>Враховуючи вираз <i>Z</i> = 2π<i>νL</i>, <b>індуктивність котушки можна визначити за формулою:</b></p>
+          <p class="fbox"><i>L</i> = <span class="frac"><span>Z</span><span>2πν</span></span></p>
+          <h3>Підготовка до експерименту</h3>
+          <ol>
+            <li>Натисніть кнопку <b>«➕ Додатково»</b> і за допомогою повзунка встановіть <b>опір джерела змінної напруги 1 Ом</b>.</li>
+            <li><b>Складіть електричне коло</b> (рис. 1): перетягніть у розриви кола регульоване джерело змінної напруги, амперметр, ключ і котушку змінної індуктивності.</li>
+            <li>Під’єднайте <b>вольтметр</b> до котушки: перетягніть його червоний і чорний щупи на дроти по обидва боки котушки.</li>
+            <li>Під’єднайте до котушки <b>осцилограф напруги</b> (його два щупи), а <b>осцилограф сили струму</b> (кільцевий датчик) — у будь-яку точку кола.</li>
+          </ol>
+          <h3>Як працювати з моделлю</h3>
+          <ol>
+            <li>Елементи кола й щупи перетягуйте мишкою або пальцем. Щоб прибрати елемент, перетягніть його назад на полицю.</li>
+            <li>Щоб відкрити налаштування джерела або котушки, натисніть на них у колі. Ключ замикається і розмикається натисканням.</li>
+            <li>«❚❚ Пауза» зупиняє час, «▶| Крок» просуває його на 0,05 с. Масштаб графіків змінюють кнопки «+» і «−».</li>
+            <li>Робочий зошит можна опустити кнопкою «Робочий зошит», щоб звільнити екран.</li>
+          </ol>
+        </section>
+
+        <section class="pane" id="p2">
+          <h2>Експеримент</h2>
+          <p class="note">Результати вимірювань і обчислень відразу заносьте до таблиці.</p>
+          <ol>
+            <li><b>Визначте частоту зміни напруги в мережі.</b> Натисніть у колі на джерело змінної напруги і в меню, що з’явилося знизу, зніміть покази частоти. Результат занесіть до таблиці. При проведенні всіх дослідів залишайте частоту незмінною.</li>
+            <li><b>Замкніть ключ.</b> Впродовж 5–10 секунд спостерігайте за зміною показів усіх приладів. Натисніть «❚❚ Пауза».</li>
+            <li><b>Зніміть покази вольтметра.</b> Натискайте «▶| Крок» і спостерігайте, як точка на графіку напруги рухається, доки не досягне найвищого положення. Це відповідає амплітудному значенню напруги <i>U</i><sub>max</sub>. Результат занесіть до таблиці.</li>
+            <li>Аналогічно <b>зніміть покази амперметра</b> в момент, коли точка на графіку сили струму досягне найвищого положення — амплітудне значення <i>I</i><sub>max</sub>.</li>
+            <li><b>Збільште напругу</b> на джерелі на 10–30 В (меню джерела, повзунок «Напруга»), натисніть «▶ Пуск» і повторіть пункти 2–4. За потреби змініть масштаб графіків кнопками «+» і «−».</li>
+            <li>Ще <b>двічі збільште напругу</b> й повторіть вимірювання. Результати занесіть до таблиці.</li>
+          </ol>
+          <div class="kv"><label for="t_nu">Частота ν, Гц</label><input class="f" id="t_nu" data-k="nu" inputmode="decimal" autocomplete="off"></div>
+          <div class="tw">
+          <table class="dtab">
+            <thead><tr><th>№</th><th><i>U</i><sub>max</sub>, В</th><th><i>I</i><sub>max</sub>, А</th><th><i>Z</i>, Ом</th><th><i>L</i>, Гн</th></tr></thead>
+            <tbody id="dbody"></tbody>
+          </table>
+          </div>
+          <div class="kv">
+            <label for="t_lavg"><i>L</i><sub>сер</sub>, Гн</label><input class="f" id="t_lavg" data-k="lavg" inputmode="decimal" autocomplete="off">
+            <label for="t_eps">ε, %</label><input class="f" id="t_eps" data-k="eps" inputmode="decimal" autocomplete="off">
+          </div>
+          <p class="note">Стовпці <i>Z</i>, <i>L</i>, а також <i>L</i><sub>сер</sub> і ε заповнюються після опрацювання результатів (наступна вкладка).</p>
+        </section>
+
+        <section class="pane" id="p3">
+          <h2>Опрацювання результатів експерименту</h2>
+          <div class="q"><p>1. Для кожного досліду обчисліть <b>повний опір</b> і запишіть ці значення у таблицю:</p>
+            <p class="fbox"><i>Z</i> = <span class="frac"><span>U<sub>max</sub></span><span>I<sub>max</sub></span></span></p>
+            <textarea class="f grid" data-k="calc1" data-ans="calc1" aria-label="Обчислення повного опору"></textarea></div>
+          <div class="q"><p>2. За результатами обчислень повного опору <i>Z</i> розрахуйте <b>для кожного досліду індуктивність котушки</b> і запишіть ці значення у таблицю:</p>
+            <p class="fbox"><i>L</i> = <span class="frac"><span>Z</span><span>2πν</span></span></p>
+            <textarea class="f grid" data-k="calc2" data-ans="calc2" aria-label="Обчислення індуктивності"></textarea></div>
+          <div class="q"><p>3. Визначте <b>середнє значення індуктивності котушки</b> і запишіть це значення у таблицю:</p>
+            <p class="fbox"><i>L</i><sub>сер</sub> = <span class="frac"><span>L<sub>1</sub> + L<sub>2</sub> + L<sub>3</sub> + L<sub>4</sub></span><span>4</span></span></p>
+            <textarea class="f grid" data-k="calc3" data-ans="calc3" aria-label="Обчислення середнього значення"></textarea></div>
+          <div class="q"><p>4. Визначте <b>номінальне значення індуктивності котушки <i>L</i><sub>ном</sub></b>. Для цього в колі натисніть на котушку і в меню, що з’явилося знизу, зніміть покази індуктивності.</p>
+            <div class="kv"><label for="t_lnom"><i>L</i><sub>ном</sub>, Гн</label><input class="f" id="t_lnom" data-k="lnom" inputmode="decimal" autocomplete="off"></div></div>
+          <div class="q"><p>5. Обчисліть <b>відносну похибку вимірювань індуктивності котушки</b> і запишіть це значення у таблицю:</p>
+            <p class="fbox">ε = |1 − <span class="frac"><span>L<sub>сер</sub></span><span>L<sub>ном</sub></span></span>| · 100 %</p>
+            <textarea class="f grid" data-k="calc5" data-ans="calc5" aria-label="Обчислення відносної похибки"></textarea></div>
+        </section>
+
+        <section class="pane" id="p4">
+          <h2>Аналіз експерименту та його результатів</h2>
+          <p>Проаналізуйте експеримент і його результати. Сформулюйте і запишіть висновок, у якому зазначте: 1) яку фізичну величину ви вимірювали; 2) результати вимірювань; 3) чи залежить індуктивність котушки від поданої напруги; 4) причини похибки.</p>
+          <textarea class="f" data-k="concl" data-ans="concl" rows="12" style="min-height:240px" aria-label="Висновок"></textarea>
+        </section>
+
+        <section class="pane" id="p5">
+          <h2>Контрольні запитання</h2>
+          <div class="q"><p>1. Вкажіть, що показує амперметр, призначений для вимірювання сили струму в колі змінного струму.</p>
+            <textarea class="f grid" data-k="q1" data-ans="q1" aria-label="Відповідь на запитання 1"></textarea></div>
+          <div class="q"><p>2. На рисунку подано графік залежності напруги від часу в коливальному контурі під час вільних коливань. Визначте, яким стане період коливань, якщо індуктивність збільшити в 4 рази.</p>
+            <svg class="miniq" id="miniq" viewBox="0 0 640 300" aria-label="Графік залежності напруги від часу: амплітуда 30 В"></svg>
+            <textarea class="f grid" data-k="q2" data-ans="q2" aria-label="Відповідь на запитання 2"></textarea></div>
+          <div class="q"><p>3. Обчисліть індуктивний опір котушки індуктивністю 10 мГн в колі змінного струму промислової частоти.</p>
+            <textarea class="f grid" data-k="q3" data-ans="q3" aria-label="Відповідь на запитання 3"></textarea></div>
+        </section>
+
+        <section class="pane" id="p6">
+          <h2>Творче завдання</h2>
+          <div class="q"><p>Продумайте і запишіть плани проведення експериментів щодо доведення залежності індуктивності котушки від кількості витків в її обмотці. За можливості проведіть експерименти.</p>
+            <p class="note">У меню котушки можна змінювати кількість витків.</p>
+            <textarea class="f grid" data-k="cr" data-ans="cr" aria-label="Творче завдання"></textarea></div>
+          <p><button class="pri" id="toSubmit" style="width:100%;padding:13px">Далі: здати роботу →</button></p>
+        </section>
+
+        <section class="pane" id="p7">
+          <h2>Здати роботу</h2>
+          <p>Твій варіант: <span class="code" id="vcode"></span></p>
+          <p class="note">Параметри кола в кожного учня свої, тому результати не можна списати в сусіда. Код варіанта буде у PDF.</p>
+          <h3>Що вже заповнено</h3>
+          <ul class="check" id="checklist"></ul>
+          <div class="pdfbox">
+            <button class="pri big" id="pdfBtn">📄 Сформувати PDF</button>
+            <p class="status" id="pdfStatus" role="status"></p>
+            <div class="pdfout" id="pdfOut">
+              <a class="pri" id="pdfDl" download>⬇ Завантажити PDF</a>
+              <a id="pdfView" target="_blank" rel="noopener">👁 Переглянути</a>
+              <button id="pdfShare" hidden>📤 Надіслати в Classroom</button>
+            </div>
+          </div>
+          <h3>Як здати в Google Classroom</h3>
+          <ol>
+            <li>Натисни «Сформувати PDF», потім «Завантажити PDF» (на телефоні можна одразу «Надіслати в Classroom»).</li>
+            <li>Відкрий завдання в Classroom → «Додати або створити» → «Файл» і вибери цей PDF.</li>
+            <li>Натисни «Здати».</li>
+          </ol>
+          <p class="note">Усе, що ти пишеш, малюєш і фотографуєш, зберігається на цьому пристрої автоматично.</p>
+        </section>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal" id="tmodal"><div class="box">
+  <h2 style="margin:0 0 8px;font:800 17px var(--f-display)">Ключ для вчителя</h2>
+  <p style="font-size:14px">Введіть код варіанта з PDF учня.</p>
+  <input class="f" id="tcode" placeholder="Код варіанта" autocomplete="off" style="text-transform:uppercase">
+  <div id="tout" style="margin-top:10px;font-size:14px"></div>
+  <p style="text-align:right;margin:10px 0 0"><button id="tclose">Закрити</button></p>
+</div></div>
+
+<script>
+(()=>{
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+function S(tag,attrs,parent){const e=document.createElementNS(NS,tag);if(attrs)for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function T(txt,attrs,parent){const e=S("text",attrs,parent);e.textContent=txt;return e}
+const fmt=(x,d=2)=>(Math.abs(x)<0.5*Math.pow(10,-d)?0:x).toFixed(d).replace(".",",").replace(/^-0,(0+)$/,"0,$1");
+
+/* ================= variant (per student, saved on device) ================= */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const KCOIL=5e-6;                                    // L = K·N²
+function variant(seed){
+  const r=mulberry(seed);
+  const N=700+Math.floor(r()*51)*10;                 // 700…1200 витків
+  const f=[0.4,0.45,0.5,0.55,0.6,0.65,0.7][Math.floor(r()*7)];
+  return {N,f,L:KCOIL*N*N,rc:+(0.0004*N).toFixed(3)};
+}
+const LS="lab11_4_ind_v1";
+let store={}; try{store=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
+if(!store.seed)store.seed=Math.floor(Math.random()*2147483000)+1000;
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}};
+save();
+const V=variant(store.seed);
+const CODE=store.seed.toString(36).toUpperCase();
+document.getElementById("vcode").textContent=CODE;
+let tt; function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),1700)}
+
+/* ================= circuit state ================= */
+const P={E0:9, f:V.f, N:V.N, Rs:0, Rw:0.02};               // parameters the student can change
+const coilL=()=>KCOIL*P.N*P.N, coilR=()=>0.0004*P.N;
+const COMP=[{id:"src",name:"Джерело змінної напруги"},{id:"amm",name:"Амперметр"},{id:"sw",name:"Ключ"},{id:"ind",name:"Котушка"}];
+const slotOf={src:null,amm:null,sw:null,ind:null};      // component → slot index
+let swClosed=false;
+let simT=0, cur=0, dcur=0, playing=true;
+const hist=[]; let lastRec=-1;
+const PROBES={vR:{node:null},vB:{node:null},cR:{node:null},cB:{node:null},cI:{node:null}};
+
+/* ================= layout ================= */
+const LAY={
+  wide:{vb:[1100,720],box:[150,640,150,400],sx:[270,520],half:60,
+    tray:[690,20,395,175], vm:[205,470,150,205], vc:[690,210,395,205], ic:[690,430,395,205],
+    home:{vR:[420,560],vB:[470,610],cR:[770,395],cB:[830,395],cI:[740,610]},lbl:{v:[480,650],c:[862,396],i:[770,605]}, font:15},
+  tall:{vb:[560,985],box:[40,520,150,370],sx:[160,400],half:60,
+    tray:[15,395,530,125], vm:[15,548,150,200], vc:[178,548,367,200], ic:[178,765,367,200],
+    home:{vR:[55,800],vB:[120,860],cR:[250,740],cB:[310,740],cI:[225,950]},lbl:{v:[15,900],c:[335,725],i:[255,940]}, font:17}
+};
+let L, mode;
+const svg=document.getElementById("scene");
+let G={};     // svg groups
+let NODES=[], SLOTS=[];
+
+function buildGeom(){
+  const [x0,x1,y0,y1]=L.box, [a,b]=L.sx, h=L.half;
+  SLOTS=[{c:[a,y0],from:0,to:1,dir:1},{c:[b,y0],from:1,to:2,dir:1},{c:[b,y1],from:2,to:3,dir:-1},{c:[a,y1],from:3,to:0,dir:-1}];
+  NODES=[
+    [[a-h,y0],[x0,y0],[x0,y1],[a-h,y1]],
+    [[a+h,y0],[b-h,y0]],
+    [[b+h,y0],[x1,y0],[x1,y1],[b+h,y1]],
+    [[b-h,y1],[a+h,y1]]
+  ];
+}
+function nearestOnNode(p){
+  let best=null;
+  NODES.forEach((pl,ni)=>{for(let k=0;k<pl.length-1;k++){const A=pl[k],B=pl[k+1];const dx=B[0]-A[0],dy=B[1]-A[1];
+    const t=Math.max(0,Math.min(1,((p[0]-A[0])*dx+(p[1]-A[1])*dy)/(dx*dx+dy*dy)));const q=[A[0]+t*dx,A[1]+t*dy];
+    const d=Math.hypot(p[0]-q[0],p[1]-q[1]); if(!best||d<best.d)best={d,node:ni,seg:k,t,q};}});
+  return best;
+}
+function pointOn(node,seg,t){const pl=NODES[node],A=pl[seg],B=pl[seg+1];return[A[0]+t*(B[0]-A[0]),A[1]+t*(B[1]-A[1])]}
+
+/* ================= drawing helpers ================= */
+function defs(root){
+  const d=S("defs",null,root);
+  const lg=(id,st,x2="0",y2="1")=>{const g=S("linearGradient",{id,x1:"0",y1:"0",x2,y2},d);st.forEach(([o,c])=>S("stop",{offset:o,"stop-color":c},g))};
+  lg("cu",[[0,"#f3b07a"],[.5,"#c46a2c"],[1,"#8a4317"]]);
+  lg("orng",[[0,"#ffb347"],[1,"#e57c12"]]);
+  lg("panel",[[0,"#2f6aa3"],[1,"#22517f"]]);
+  lg("metal",[[0,"#d9dde2"],[1,"#8d949b"]]);
+}
+function wire(pl,g){const d="M"+pl.map(p=>p.join(" ")).join("L");
+  S("path",{d,fill:"none",stroke:"#6b3412","stroke-width":15,"stroke-linecap":"round","stroke-linejoin":"round"},g);
+  S("path",{d,fill:"none",stroke:"url(#cu)","stroke-width":11,"stroke-linecap":"round","stroke-linejoin":"round"},g);
+  S("path",{d,fill:"none",stroke:"#f6c9a1","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round",opacity:.7,transform:"translate(0,-2)"},g);}
+function drawComp(id,g){
+  const term=x=>{S("circle",{cx:x,cy:0,r:9,fill:"#dfe4ea",stroke:"#555","stroke-width":2,"stroke-dasharray":"3 2"},g)};
+  if(id==="src"){
+    S("line",{x1:-60,y1:0,x2:60,y2:0,stroke:"#8a4317","stroke-width":11},g);
+    S("circle",{cx:0,cy:0,r:27,fill:"#fff",stroke:"#2f4f6f","stroke-width":3},g);
+    S("path",{d:"M-15 3C-9 -16 -3 -16 0 3S9 22 15 3",fill:"none",stroke:"#14213d","stroke-width":3},g);
+    T("+",{x:-4,y:-12,"font-size":11,"font-weight":800,fill:"#14213d"},g);
+  }else if(id==="amm"){
+    S("line",{x1:-60,y1:0,x2:60,y2:0,stroke:"#8a4317","stroke-width":11},g);
+    S("rect",{x:-50,y:-22,width:100,height:44,rx:7,fill:"url(#orng)",stroke:"#7a4208","stroke-width":2},g);
+    T("Сила струму",{x:0,y:-11,"text-anchor":"middle","font-size":8.5,"font-weight":800,fill:"#3b2203","font-family":"Manrope,sans-serif"},g);
+    S("rect",{x:-44,y:-7,width:88,height:25,rx:3,fill:"#f4f8ec",stroke:"#3b2203"},g);
+    const t=T("0,00 А",{x:0,y:12,"text-anchor":"middle","font-size":17,"font-weight":800,fill:"#111","font-family":"Manrope,sans-serif",class:"ammtxt"},g);
+  }else if(id==="sw"){
+    S("rect",{x:-58,y:-6,width:116,height:12,rx:6,fill:"#c97a43"},g);
+    S("circle",{cx:-34,cy:0,r:9,fill:"#2b2b2b"},g);S("circle",{cx:34,cy:0,r:9,fill:"#fff",stroke:"#2b2b2b","stroke-width":3},g);
+    S("rect",{x:-34,y:-4,width:72,height:8,rx:4,fill:"#3a3a3a",class:"lever"},g);
+  }else if(id==="ind"){
+    S("line",{x1:-60,y1:0,x2:60,y2:0,stroke:"#8a4317","stroke-width":11},g);
+    S("rect",{x:-46,y:-22,width:92,height:44,rx:6,fill:"#f3f5f8",stroke:"#8d949b","stroke-width":2},g);
+    for(let k=0;k<9;k++){S("ellipse",{cx:-34+k*8.5,cy:0,rx:5,ry:21,fill:"none",stroke:"#8a4317","stroke-width":4.5},g);
+      S("ellipse",{cx:-34+k*8.5,cy:0,rx:5,ry:21,fill:"none",stroke:"#e39a5e","stroke-width":1.5},g);}
+  }
+}
+function drawProbe(g,color,ring){
+  if(ring){ // current sensor
+    S("rect",{x:-34,y:-34,width:68,height:68,fill:"transparent"},g);
+    S("circle",{cx:0,cy:0,r:17,fill:"none",stroke:"#1e3a5f","stroke-width":8},g);
+    S("circle",{cx:0,cy:0,r:17,fill:"none",stroke:"#8fb3d9","stroke-width":3},g);
+    S("line",{x1:-8,y1:0,x2:8,y2:0,stroke:"#1e3a5f","stroke-width":2},g);S("line",{x1:0,y1:-8,x2:0,y2:8,stroke:"#1e3a5f","stroke-width":2},g);
+    return;
+  }
+  S("rect",{x:-14,y:-74,width:56,height:84,fill:"transparent"},g);
+  const h=S("g",{transform:"rotate(28)"},g);
+  S("rect",{x:-2,y:-18,width:4,height:18,fill:"#c8ccd1",stroke:"#666","stroke-width":.6},h);
+  S("rect",{x:-6,y:-66,width:12,height:48,rx:5,fill:color,stroke:"#00000055"},h);
+  S("rect",{x:-8,y:-30,width:16,height:6,rx:2,fill:color,stroke:"#00000055"},h);
+}
+
+/* ================= scene build ================= */
+let menuFor=null;
+function build(){
+  mode=(svg.clientWidth/Math.max(1,svg.clientHeight))<0.95?"tall":"wide";
+  L=LAY[mode]; buildGeom();
+  svg.innerHTML=""; svg.setAttribute("viewBox",`0 0 ${L.vb[0]} ${L.vb[1]}`); defs(svg);
+  const F=L.font;
+  G.wires=S("g",null,svg);
+  NODES.forEach(pl=>wire(pl,G.wires));
+  G.slots=S("g",null,svg);
+  SLOTS.forEach((s,i)=>{const g=S("g",{transform:`translate(${s.c[0]},${s.c[1]})`},G.slots);
+    S("rect",{x:-56,y:-26,width:112,height:52,rx:10,fill:"rgba(255,255,255,.35)",stroke:"#14213d","stroke-width":1.5,"stroke-dasharray":"6 5"},g);
+    s.gEmpty=g;});
+  // tray
+  const [tx,ty,tw,th]=L.tray;
+  S("rect",{x:tx,y:ty,width:tw,height:th,rx:14,fill:"#eef4fc",stroke:"#14213d","stroke-width":2},svg);
+  T("Елементи кола",{x:tx+12,y:ty+F+6,"font-size":F,"font-weight":800,fill:"#14213d","font-family":"Manrope,sans-serif"},svg);
+  G.trayPos={};
+  COMP.forEach((c,i)=>{const cx=tx+tw*(i+.5)/4, cy=ty+th*.55;G.trayPos[c.id]=[cx,cy];
+    T(c.id==="src"?"Джерело ~":c.name,{x:cx,y:ty+th-12,"text-anchor":"middle","font-size":F*.78,"font-weight":700,fill:"#3a4a66","font-family":"Manrope,sans-serif"},svg);});
+  // voltmeter
+  const [vx,vy,vw,vh]=L.vm;
+  G.vm=S("g",null,svg);
+  S("rect",{x:vx,y:vy,width:vw,height:vh,rx:22,fill:"url(#orng)",stroke:"#7a4208","stroke-width":3},G.vm);
+  S("rect",{x:vx+14,y:vy+16,width:vw-28,height:vh*.42,rx:10,fill:"#2b2b2b"},G.vm);
+  T("Напруга",{x:vx+vw/2,y:vy+16+vh*.13,"text-anchor":"middle","font-size":F,"font-weight":800,fill:"#ffd18a","font-family":"Manrope,sans-serif"},G.vm);
+  S("rect",{x:vx+24,y:vy+20+vh*.18,width:vw-48,height:vh*.19,rx:4,fill:"#f4f8ec"},G.vm);
+  G.vmTxt=T("— В",{x:vx+vw/2,y:vy+20+vh*.33,"text-anchor":"middle","font-size":F*1.1,"font-weight":800,fill:"#111","font-family":"Manrope,sans-serif"},G.vm);
+  T("Вольтметр",{x:vx+vw/2,y:vy+vh-46,"text-anchor":"middle","font-size":F*.85,"font-weight":800,fill:"#3b2203","font-family":"Manrope,sans-serif"},G.vm);
+  G.jack={vR:[vx+vw/2+18,vy+vh-18],vB:[vx+vw/2-18,vy+vh-18]};
+  S("circle",{cx:G.jack.vR[0],cy:G.jack.vR[1],r:8,fill:"#c62828"},G.vm);S("circle",{cx:G.jack.vB[0],cy:G.jack.vB[1],r:8,fill:"#222"},G.vm);
+  // charts
+  G.charts={};
+  [["vc","Осцилограф напруги","Напруга, В",[5,10,20,50,100],2],["ic","Осцилограф сили струму","Сила струму, А",[0.2,0.5,1,2,5],2]].forEach(([k,title,ylab,scales,def])=>{
+    const [x,y,w,h]=L[k]; const g=S("g",null,svg);
+    S("rect",{x,y,width:w,height:h,rx:12,fill:"url(#panel)",stroke:"#14213d","stroke-width":2},g);
+    T(title,{x:x+12,y:y+F+4,"font-size":F*.9,"font-weight":800,fill:"#fff","font-family":"Manrope,sans-serif"},g);
+    const px=x+52,py=y+F+14,pw=w-100,ph=h-F-14-48;
+    S("rect",{x:px,y:py,width:pw,height:ph,fill:"#fff",stroke:"#9fb0cc"},g);
+    for(let i=1;i<4;i++)S("line",{x1:px+pw*i/4,y1:py,x2:px+pw*i/4,y2:py+ph,stroke:"#e1e7f0"},g);
+    for(let i=1;i<4;i++)S("line",{x1:px,y1:py+ph*i/4,x2:px+pw,y2:py+ph*i/4,stroke:i===2?"#9fb0cc":"#e1e7f0"},g);
+    const yt=[T("",{x:px-5,y:py+5,"text-anchor":"end","font-size":F*.7,fill:"#fff","font-family":"Manrope"},g),T("0",{x:px-5,y:py+ph/2+4,"text-anchor":"end","font-size":F*.7,fill:"#fff","font-family":"Manrope"},g),T("",{x:px-5,y:py+ph,"text-anchor":"end","font-size":F*.7,fill:"#fff","font-family":"Manrope"},g)];
+    T(ylab,{x:x+14,y:py+ph/2,"font-size":F*.7,fill:"#cfe0f5","font-family":"Manrope",transform:`rotate(-90 ${x+14} ${py+ph/2})`,"text-anchor":"middle"},g);
+    T("Час (поділка 1 с)",{x:px+pw,y:py+ph+F,"text-anchor":"end","font-size":F*.7,fill:"#cfe0f5","font-family":"Manrope"},g);
+    const line=S("polyline",{fill:"none",stroke:k==="vc"?"#1f3b8c":"#b3261e","stroke-width":2.4},g);
+    const dot=S("circle",{r:5,fill:"#333",cx:-99,cy:-99},g);
+    const msg=T("щупи не під’єднано",{x:px+pw/2,y:py+ph/2-8,"text-anchor":"middle","font-size":F*.8,fill:"#8a97ad","font-family":"Manrope"},g);
+    const C={x,y,w,h,px,py,pw,ph,line,dot,yt,msg,scales,si:def};
+    [["+",-1,py+4],["−",1,py+44]].forEach(([s,d,by])=>{const b=S("g",{class:"src",style:"cursor:pointer"},g);
+      S("rect",{x:x+w-42,y:by,width:34,height:34,rx:8,fill:"#fff",stroke:"#14213d"},b);
+      T(s,{x:x+w-25,y:by+24,"text-anchor":"middle","font-size":20,"font-weight":800,fill:"#14213d"},b);
+      b.addEventListener("pointerdown",e=>{e.stopPropagation();C.si=Math.max(0,Math.min(C.scales.length-1,C.si+d));drawCharts(true)});});
+    G.charts[k]=C;
+  });
+  G.chJack={cR:[L.vc[0]+L.vc[2]-60,L.vc[1]+L.vc[3]-8],cB:[L.vc[0]+L.vc[2]-90,L.vc[1]+L.vc[3]-8],cI:[L.ic[0]+10,L.ic[1]+L.ic[3]-22]};
+  Object.values(G.chJack).forEach(j=>S("circle",{cx:j[0],cy:j[1],r:6,fill:"#0d2440",stroke:"#8fb3d9","stroke-width":2},svg));
+  const LB=L.lbl;
+  const ml=(lines,pos,fill)=>{const t=S("text",{x:pos[0],y:pos[1],"font-size":F*.72,"font-weight":700,fill,"font-family":"Manrope,sans-serif"},svg);
+    lines.forEach((l,i)=>{const sp=S("tspan",{x:pos[0],dy:i?F*.85:0},t);sp.textContent=l});return t};
+  G.lbl={v:ml(["Щупи вольтметра —","перетягни на дроти"],LB.v,"#14213d"),
+    c:ml(["Щупи осцилографа —","перетягни на дроти"],LB.c,"#e6f0ff"),
+    i:ml(["Датчик струму —","перетягни на дріт кола"],LB.i,"#e6f0ff")};
+  G.cables=S("g",null,svg);
+  G.comps=S("g",null,svg);
+  G.probes=S("g",null,svg);
+  // components
+  COMP.forEach(c=>{const g=S("g",{class:"it"},G.comps);S("rect",{x:-62,y:-34,width:124,height:68,fill:"transparent"},g);drawComp(c.id,g);c.el=g;
+    g.addEventListener("pointerdown",e=>startDrag(e,{kind:"comp",c}));});
+  // probes
+  Object.keys(PROBES).forEach(k=>{const pr=PROBES[k];const g=S("g",{class:"it"},G.probes);
+    drawProbe(g,k.endsWith("R")?"#d32f2f":"#262626",k==="cI");pr.el=g;
+    pr.cable=S("path",{fill:"none",stroke:k.endsWith("R")?"#d32f2f":(k==="cI"?"#1e3a5f":"#262626"),"stroke-width":4,"stroke-linecap":"round",opacity:.85},G.cables);
+    g.addEventListener("pointerdown",e=>startDrag(e,{kind:"probe",k}));});
+  placeAll();
+}
+function placeAll(){
+  COMP.forEach(c=>{const s=slotOf[c.id];let p;
+    if(s==null){p=G.trayPos[c.id];c.el.setAttribute("transform",`translate(${p[0]},${p[1]}) scale(${mode==="tall"?.9:.72})`);}
+    else{p=SLOTS[s].c;c.el.setAttribute("transform",`translate(${p[0]},${p[1]})`);}
+    c.pos=p;});
+  SLOTS.forEach((s,i)=>s.gEmpty.style.display=Object.values(slotOf).includes(i)?"none":"");
+  setSwitch();
+  if(G.lbl){const at=k=>PROBES[k].node!=null;
+    G.lbl.v.style.display=at("vR")&&at("vB")?"none":"";G.lbl.c.style.display=at("cR")&&at("cB")?"none":"";G.lbl.i.style.display=at("cI")?"none":"";}
+  Object.keys(PROBES).forEach(k=>{const pr=PROBES[k];
+    pr.pos=pr.node!=null?pointOn(pr.node,pr.seg,pr.t):(pr.free||L.home[k]);
+    pr.el.setAttribute("transform",`translate(${pr.pos[0]},${pr.pos[1]})`);cable(k);});
+}
+function cable(k){const pr=PROBES[k];const j=k.startsWith("v")?G.jack[k]:G.chJack[k];const p=pr.pos;
+  const dy=k==="cI"?0:-40, ex=k==="cI"?p[0]:p[0]+22*Math.sin(28*Math.PI/180)*2.6, ey=k==="cI"?p[1]+18:p[1]-58;
+  if(k==="cI"){pr.cable.setAttribute("d",`M${j[0]} ${j[1]}C${j[0]+60} ${j[1]} ${p[0]-90} ${p[1]} ${p[0]-17} ${p[1]}`);return}
+  pr.cable.setAttribute("d",`M${j[0]} ${j[1]}C${j[0]} ${j[1]+80} ${ex} ${ey+100+dy} ${ex} ${ey}`);}
+function setSwitch(){const sw=COMP.find(c=>c.id==="sw");const lv=sw.el&&sw.el.querySelector(".lever");if(lv)lv.setAttribute("transform",swClosed?"":"rotate(-32 -34 0)");}
+
+/* ================= drag ================= */
+let drag=null;
+function pt(e){const m=svg.getScreenCTM().inverse();const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[p.x,p.y]}
+function startDrag(e,obj){
+  if(drag)return; e.preventDefault(); e.stopPropagation();
+  const p=pt(e); const pos=obj.kind==="comp"?obj.c.pos:PROBES[obj.k].pos;
+  drag={...obj,id:e.pointerId,start:p,off:[p[0]-pos[0],p[1]-pos[1]],moved:false};
+  try{svg.setPointerCapture(e.pointerId)}catch(_){}
+}
+svg.addEventListener("pointermove",e=>{
+  if(!drag||e.pointerId!==drag.id)return; e.preventDefault();
+  const p=pt(e);
+  if(!drag.moved&&Math.hypot(p[0]-drag.start[0],p[1]-drag.start[1])<7)return;
+  if(!drag.moved){drag.moved=true;
+    if(drag.kind==="comp"){if(slotOf[drag.c.id]!=null){slotOf[drag.c.id]=null;placeAll();}G.comps.appendChild(drag.c.el);drag.c.el.style.filter="drop-shadow(0 8px 8px #0004)";closeMenu();}
+    else{const pr=PROBES[drag.k];pr.node=null;}}
+  const q=[p[0]-drag.off[0],p[1]-drag.off[1]];
+  if(drag.kind==="comp"){drag.c.pos=q;drag.c.el.setAttribute("transform",`translate(${q[0]},${q[1]})`);}
+  else{const pr=PROBES[drag.k];pr.pos=q;pr.el.setAttribute("transform",`translate(${q[0]},${q[1]})`);cable(drag.k);}
+});
+function endDrag(e){
+  if(!drag||e.pointerId!==drag.id)return; const d=drag; drag=null;
+  if(!d.moved){ if(d.kind==="comp")clickComp(d.c); return; }
+  if(d.kind==="comp"){
+    d.c.el.style.filter="";
+    let best=-1,bd=1e9; SLOTS.forEach((s,i)=>{const dd=Math.hypot(s.c[0]-d.c.pos[0],s.c[1]-d.c.pos[1]);if(dd<bd){bd=dd;best=i}});
+    if(bd<75&&!Object.values(slotOf).includes(best))slotOf[d.c.id]=best;
+    placeAll();
+  }else{
+    const pr=PROBES[d.k]; const n=nearestOnNode(pr.pos);
+    if(n&&n.d<26){pr.node=n.node;pr.seg=n.seg;pr.t=n.t;pr.free=null;}
+    else{const [W,H]=L.vb;pr.free=[Math.max(20,Math.min(W-20,pr.pos[0])),Math.max(80,Math.min(H-10,pr.pos[1]))];}
+    placeAll();
+  }
+}
+svg.addEventListener("pointerup",endDrag); svg.addEventListener("pointercancel",endDrag);
+svg.addEventListener("pointerdown",e=>{if(!drag)closeMenu()});
+
+/* ================= menus ================= */
+const menu=document.getElementById("menu");
+function closeMenu(){menu.classList.remove("on");menuFor=null}
+function rangeCtl(label,min,max,step,get,set,show){
+  const w=document.createElement("div");w.className="rng";
+  w.innerHTML=`<label>${label} <span class="val"></span></label><div class="r"><button type="button">◀</button><input type="range" min="${min}" max="${max}" step="${step}"><button type="button">▶</button></div>`;
+  const inp=w.querySelector("input"),val=w.querySelector(".val"),[bm,bp]=w.querySelectorAll("button");
+  const upd=()=>{inp.value=get();val.textContent=show(get())};
+  inp.addEventListener("input",()=>{set(+inp.value);upd()});
+  bm.onclick=()=>{set(Math.max(min,+(get()-step).toFixed(4)));upd()};bp.onclick=()=>{set(Math.min(max,+(get()+step).toFixed(4)));upd()};
+  upd(); return w;
+}
+function clickComp(c){
+  if(slotOf[c.id]==null){toast("Спочатку перетягни елемент у розрив кола");return}
+  if(c.id==="sw"){swClosed=!swClosed;setSwitch();return}
+  if(c.id==="amm")return;
+  menu.innerHTML=""; menuFor=c.id;
+  const x=document.createElement("button");x.className="x";x.textContent="✕";x.onclick=closeMenu;menu.appendChild(x);
+  if(c.id==="src"){
+    menu.appendChild(rangeCtl("Напруга",0,60,0.5,()=>P.E0,v=>P.E0=v,v=>fmt(v,2)+" В"));
+    menu.appendChild(rangeCtl("Частота",0.1,2,0.05,()=>P.f,v=>P.f=v,v=>fmt(v,2)+" Гц"));
+  }else if(c.id==="ind"){
+    menu.appendChild(rangeCtl("Кількість витків",200,1400,10,()=>P.N,v=>P.N=v,v=>String(v)));
+    const inf=document.createElement("div");inf.className="info";menu.appendChild(inf);
+    const upd=()=>{if(menuFor!=="ind")return;inf.textContent="Індуктивність: "+fmt(coilL(),3)+" Гн";requestAnimationFrame(upd)};upd();
+  }
+  menu.classList.add("on");
+}
+document.getElementById("advBtn").onclick=()=>{const a=document.getElementById("adv"),c=document.querySelector(".ctrl");
+  a.style.top=(c.offsetTop+c.offsetHeight+8)+"px";a.classList.toggle("on");document.getElementById("advBtn").classList.toggle("on")};
+(function(){const rs=document.getElementById("rs"),v=document.getElementById("rsVal");
+  const upd=()=>{rs.value=P.Rs;v.textContent=P.Rs===0?"мізерний":fmt(P.Rs,1)+" Ом"};
+  rs.addEventListener("input",()=>{P.Rs=+rs.value;upd()});
+  document.querySelectorAll("#adv button[data-d]").forEach(b=>b.onclick=()=>{P.Rs=Math.max(0,Math.min(10,P.Rs+0.5*b.dataset.d));upd()});upd();})();
+
+/* ================= physics ================= */
+function closedLoop(){return Object.values(slotOf).every(s=>s!=null)&&swClosed}
+const emf=t=>P.E0*Math.sin(2*Math.PI*P.f*t);
+function drops(){ // voltage drop across each slot (in loop direction), null = gap
+  const dr=[null,null,null,null], open=[];
+  const el={}; Object.keys(slotOf).forEach(id=>{if(slotOf[id]!=null)el[slotOf[id]]=id});
+  for(let s=0;s<4;s++){const id=el[s];
+    if(!id){open.push(s);continue}
+    if(id==="src")dr[s]=-emf(simT)+(P.Rs+P.Rw)*cur;
+    else if(id==="amm")dr[s]=0;
+    else if(id==="ind")dr[s]=coilL()*dcur+coilR()*cur;
+    else if(id==="sw"){if(swClosed)dr[s]=0;else open.push(s);}
+    // reverse slots are traversed right→left; their element orientation is mirrored, polarity sign follows loop
+  }
+  if(open.length===1){let sum=0;dr.forEach((v,i)=>{if(i!==open[0])sum+=v});dr[open[0]]=-sum}
+  return {dr,open};
+}
+function measure(a,b){ // φ(a) − φ(b)
+  if(a==null||b==null)return null;
+  if(a===b)return 0;
+  const {dr,open}=drops();
+  const path=(from,to)=>{let s=0,n=from;while(n!==to){if(dr[n]==null||(open.length>1&&open.includes(n)))return null;s+=dr[n];n=(n+1)%4}return s};
+  const fwd=path(b,a); // φ(b) − φ(a) = sum of drops from b to a
+  if(fwd!=null)return -fwd;
+  const back=path(a,b); if(back!=null)return back;
+  return 0;
+}
+function deriv(t,i){return (P.E0*Math.sin(2*Math.PI*P.f*t)-(P.Rs+P.Rw+coilR())*i)/coilL()}
+function stepSim(dt){
+  const h=0.002; let n=Math.max(1,Math.round(dt/h)); const hh=dt/n;
+  for(let k=0;k<n;k++){
+    if(closedLoop()){const k1=deriv(simT,cur),k2=deriv(simT+hh/2,cur+k1*hh/2);cur+=k2*hh;simT+=hh;dcur=deriv(simT,cur);}
+    else{cur=0;dcur=0;simT+=hh;}
+    if(simT-lastRec>=0.01){lastRec=simT;
+      hist.push([simT,measure(PROBES.cR.node,PROBES.cB.node),PROBES.cI.node!=null?cur:null]);
+      if(hist.length>3000)hist.splice(0,hist.length-2500);}
+  }
+}
+function drawCharts(){
+  const win=4;
+  [["vc",1],["ic",2]].forEach(([k,col])=>{const C=G.charts[k];if(!C)return;
+    const sc=C.scales[C.si]; C.yt[0].textContent=fmt(sc,sc<1?1:0).replace(/,0$/,""); C.yt[2].textContent="−"+C.yt[0].textContent;
+    const pts=[]; let last=null;
+    for(const r of hist){if(r[0]<simT-win)continue;const v=r[col];if(v==null){continue}
+      const x=C.px+C.pw*(r[0]-(simT-win))/win, y=C.py+C.ph/2-Math.max(-1.05,Math.min(1.05,v/sc))*C.ph/2;
+      pts.push(x.toFixed(1)+","+y.toFixed(1)); last=[x,y];}
+    C.line.setAttribute("points",pts.join(" "));
+    const conn=k==="vc"?(PROBES.cR.node!=null&&PROBES.cB.node!=null):PROBES.cI.node!=null;
+    C.msg.style.display=conn?"none":"";
+    if(last&&conn){C.dot.setAttribute("cx",last[0]);C.dot.setAttribute("cy",last[1])}else{C.dot.setAttribute("cx",-99)}
+  });
+}
+function readouts(){
+  const u=measure(PROBES.vR.node,PROBES.vB.node);
+  if(G.vmTxt)G.vmTxt.textContent=u==null?"— В":fmt(u)+" В";
+  const a=COMP.find(c=>c.id==="amm"); const t=a.el&&a.el.querySelector(".ammtxt");
+  if(t)t.textContent=fmt(slotOf.amm!=null?cur:0)+" А";
+  document.getElementById("clock").textContent="t = "+fmt(simT,2)+" с";
+}
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  if(playing)stepSim(dt);
+  readouts(); drawCharts();
+  requestAnimationFrame(frame);
+}
+const playBtn=document.getElementById("playBtn");
+const setPlay=v=>{playing=v;playBtn.textContent=v?"❚❚ Пауза":"▶ Пуск";playBtn.classList.toggle("on",!v)};
+playBtn.onclick=()=>setPlay(!playing);
+document.getElementById("stepBtn").onclick=()=>{setPlay(false);stepSim(0.05)};
+document.getElementById("resetBtn").onclick=()=>{
+  Object.keys(slotOf).forEach(k=>slotOf[k]=null); swClosed=false;
+  Object.values(PROBES).forEach(p=>{p.node=null;p.free=null}); closeMenu(); placeAll(); toast("Коло розібрано");
+};
+
+/* ================= worksheet shell ================= */
+const app=document.getElementById("app");
+const handle=document.getElementById("handle");
+function needRebuild(){const m=(svg.clientWidth/Math.max(1,svg.clientHeight))<0.95?"tall":"wide";return m!==mode}
+function setOpen(o){app.classList.toggle("closed",!o);handle.setAttribute("aria-expanded",o);setTimeout(()=>{if(needRebuild())build()},380)}
+handle.addEventListener("click",()=>setOpen(app.classList.contains("closed")));
+if(matchMedia("(max-width:900px)").matches)app.classList.add("closed");
+let sy0=null;
+handle.addEventListener("touchstart",e=>{sy0=e.touches[0].clientY},{passive:true});
+handle.addEventListener("touchend",e=>{if(sy0==null)return;const dy=e.changedTouches[0].clientY-sy0;sy0=null;if(Math.abs(dy)>30){e.preventDefault();setOpen(dy<0)}});
+document.getElementById("tabs").addEventListener("click",e=>{
+  const b=e.target.closest(".tab"); if(!b)return;
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t===b));
+  document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p));
+  document.getElementById("sheetBody").scrollTop=0;
+  if(b.dataset.p==="p7")renderChecklist();
+  b.scrollIntoView({inline:"nearest",block:"nearest"});
+});
+const db=document.getElementById("dbody");
+for(let n=1;n<=4;n++){const tr=document.createElement("tr");
+  tr.innerHTML=`<td class="n" style="width:30px">${n}</td>`+["u","i","z","l"].map((c,j)=>`<td><input class="f" data-k="${c}${n}" inputmode="decimal" autocomplete="off" aria-label="Дослід ${n}: ${["Umax, В","Imax, А","Z, Ом","L, Гн"][j]}"></td>`).join("");
+  db.appendChild(tr);}
+store.a=store.a||{};
+document.querySelectorAll("[data-k]").forEach(el=>{
+  const k=el.dataset.k; if(store.a[k]!=null)el.value=store.a[k];
+  el.addEventListener("input",()=>{store.a[k]=el.value;save()});
+  el.addEventListener("focus",()=>{if(matchMedia("(max-width:900px)").matches)setTimeout(()=>el.scrollIntoView({block:"center",behavior:"smooth"}),300)});
+});
+
+/* ---- graph for question 2 ---- */
+(function mini(){
+  const m=document.getElementById("miniq");
+  const x0=70,y0=150,sx=27,sy=3.6; // 1 ms = 27 px, 1 V = 3.6 px
+  S("rect",{x:0,y:0,width:640,height:300,fill:"#fff"},m);
+  for(let t=0;t<=20;t++)S("line",{x1:x0+t*sx,y1:20,x2:x0+t*sx,y2:280,stroke:"#e3e3e3"},m);
+  for(let v=-35;v<=35;v+=5)S("line",{x1:x0,y1:y0-v*sy,x2:x0+20*sx,y2:y0-v*sy,stroke:"#e3e3e3"},m);
+  S("line",{x1:x0,y1:285,x2:x0,y2:12,stroke:"#111","stroke-width":2,"marker-end":""},m);
+  S("path",{d:`M${x0-6} 20L${x0} 6L${x0+6} 20Z`,fill:"#111"},m);
+  S("line",{x1:x0,y1:y0,x2:x0+20*sx+10,y2:y0,stroke:"#111","stroke-width":2},m);
+  S("path",{d:`M${x0+20*sx+10} ${y0-6}L${x0+20*sx+24} ${y0}L${x0+20*sx+10} ${y0+6}Z`,fill:"#111"},m);
+  let d=""; for(let k=0;k<=380;k++){const t=k*19/380;const v=30*Math.cos(2*Math.PI*t/6);d+=(k?"L":"M")+(x0+t*sx).toFixed(1)+" "+(y0-v*sy).toFixed(1)}
+  S("path",{d,fill:"none",stroke:"#3d6fd1","stroke-width":3},m);
+  const tx=(s,x,y,a="middle")=>T(s,{x,y,"text-anchor":a,"font-size":20,fill:"#111","font-family":"Times New Roman,serif"},m);
+  tx("30",x0-8,y0-30*sy+7,"end");tx("0",x0-8,y0+7,"end");tx("−30",x0-8,y0+30*sy+7,"end");
+  [6,12].forEach(t=>{S("line",{x1:x0+t*sx,y1:y0-7,x2:x0+t*sx,y2:y0+7,stroke:"#111","stroke-width":2},m);tx(String(t),x0+t*sx,y0+28)});
+  const it=T("",{x:x0+8,y:24,"font-size":20,"font-family":"Times New Roman,serif",fill:"#111"},m);it.innerHTML='<tspan font-style="italic">u</tspan>, В';
+  const ix=T("",{x:x0+20*sx-6,y:y0+28,"font-size":20,"font-family":"Times New Roman,serif",fill:"#111"},m);ix.innerHTML='<tspan font-style="italic">t</tspan>, мс';
+})();
+
+/* ---- teacher key: open the page with #vchytel ---- */
+function teacher(){
+  const md=document.getElementById("tmodal"); md.classList.add("on");
+  const inp=document.getElementById("tcode"), out=document.getElementById("tout");
+  inp.oninput=()=>{const s=parseInt(inp.value.trim(),36); if(!s){out.innerHTML="";return}
+    const v=variant(s);
+    out.innerHTML=`<table><tr><th>Параметр</th><th>Значення</th></tr>
+      <tr><td>Частота ν</td><td>${fmt(v.f,2)} Гц</td></tr>
+      <tr><td>Витків N (на старті)</td><td>${v.N}</td></tr>
+      <tr><td>L<sub>ном</sub></td><td>${fmt(v.L,3)} Гн</td></tr>
+      <tr><td>X<sub>L</sub> = 2πνL</td><td>${fmt(2*Math.PI*v.f*v.L,2)} Ом</td></tr>
+      <tr><td>Активний опір котушки</td><td>${fmt(v.rc,2)} Ом</td></tr></table>
+      <p style="font-size:12px;color:#666">Якщо учень змінював кількість витків, L<sub>ном</sub> у нього інша — перевіряйте за його записом L<sub>ном</sub>.</p>`;};
+  document.getElementById("tclose").onclick=()=>{md.classList.remove("on");history.replaceState(null,"",location.pathname)};
+}
+if(location.hash==="#vchytel")teacher();
+
+build();
+let rz; window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(needRebuild()&&!drag)build()},150)});
+requestAnimationFrame(frame);
+
+/* ================= answers: type / handwrite / photo ================= */
+const has=k=>(store.a[k]||"").trim().length>0;
+const DB={db:null,mem:{},
+  open(){return new Promise(res=>{try{const r=indexedDB.open("lab11_4_ind",1);
+    r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>res();}catch(e){res()}})},
+  get(k){return new Promise(res=>{if(!this.db)return res(this.mem[k]);try{const q=this.db.transaction("kv").objectStore("kv").get(k);
+    q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)}catch(e){res(this.mem[k])}})},
+  set(k,v){this.mem[k]=v;if(!this.db)return;try{this.db.transaction("kv","readwrite").objectStore("kv").put(v,k)}catch(e){}}
+};
+const ANS_KEYS=["calc1","calc2","calc3","calc5","concl","q1","q2","q3","cr"];
+const DRAW={}, PHOTO={}, PADS={}, DOTS={};
+const LW=1000, GRID=40;
+const hasDraw=k=>!!(DRAW[k]&&DRAW[k].s.some(st=>!st.e));
+const hasPhoto=k=>!!(PHOTO[k]&&PHOTO[k].length);
+const filled=k=>has(k)||hasDraw(k)||hasPhoto(k);
+function updDots(k){const d=DOTS[k];if(!d)return;d[0].classList.toggle("on",has(k));d[1].classList.toggle("on",hasDraw(k));d[2].classList.toggle("on",hasPhoto(k))}
+function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+
+function strokePath(ctx,st){
+  const p=st.p; ctx.globalCompositeOperation=st.e?"destination-out":"source-over";
+  ctx.strokeStyle=st.c; ctx.fillStyle=st.c; ctx.lineWidth=st.w; ctx.lineCap="round"; ctx.lineJoin="round";
+  if(p.length===1){ctx.beginPath();ctx.arc(p[0][0],p[0][1],st.w/2,0,Math.PI*2);ctx.fill();return}
+  ctx.beginPath(); ctx.moveTo(p[0][0],p[0][1]);
+  for(let i=1;i<p.length-1;i++){const mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2;ctx.quadraticCurveTo(p[i][0],p[i][1],mx,my)}
+  const l=p[p.length-1]; ctx.lineTo(l[0],l[1]); ctx.stroke();
+}
+function makePad(k,panel){
+  const D=DRAW[k];
+  const tools=el("div","tools");
+  const mk=(html,title)=>{const b=el("button",null,html);b.type="button";b.title=title;tools.appendChild(b);return b};
+  const bBlack=mk('<span class="sw" style="background:#111"></span> Ручка',"Чорна ручка");
+  const bBlue=mk('<span class="sw" style="background:#1a3fb0"></span> Синя',"Синя ручка");
+  const bEr=mk("🧽 Гумка","Гумка");
+  const bUndo=mk("↶ Назад","Скасувати останній штрих");
+  const bClr=mk("🗑 Очистити","Стерти все");
+  const bMore=mk("➕ Місце","Додати місця знизу");
+  const wrap=el("div","cv-wrap"); const cv=document.createElement("canvas"); wrap.appendChild(cv);
+  panel.append(tools,wrap);
+  const ctx=cv.getContext("2d");
+  let tool={c:"#111",w:5,e:false}, scale=1, cur=null;
+  const sel=b=>[bBlack,bBlue,bEr].forEach(x=>x.classList.toggle("sel",x===b));
+  sel(bBlack);
+  bBlack.onclick=()=>{tool={c:"#111",w:5,e:false};sel(bBlack)};
+  bBlue.onclick=()=>{tool={c:"#1a3fb0",w:5,e:false};sel(bBlue)};
+  bEr.onclick=()=>{tool={c:"#000",w:34,e:true};sel(bEr)};
+  const persist=()=>{DB.set("draw:"+k,D);updDots(k)};
+  bUndo.onclick=()=>{D.s.pop();render();persist()};
+  bClr.onclick=()=>{if(!D.s.length||!confirm("Стерти весь рукописний запис у цьому полі?"))return;D.s=[];render();persist()};
+  bMore.onclick=()=>{D.h=Math.min(D.h+400,4000);render();persist()};
+  function render(){
+    const cw=wrap.clientWidth; if(!cw)return;
+    scale=cw/LW; const dpr=Math.min(window.devicePixelRatio||1,2.5);
+    cv.style.height=(D.h*scale)+"px"; cv.width=Math.round(cw*dpr); cv.height=Math.round(D.h*scale*dpr);
+    wrap.style.backgroundSize=`${GRID*scale}px ${GRID*scale}px`;
+    ctx.setTransform(scale*dpr,0,0,scale*dpr,0,0); ctx.clearRect(0,0,LW,D.h);
+    D.s.forEach(st=>strokePath(ctx,st)); ctx.globalCompositeOperation="source-over";
+  }
+  const pos=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)/scale*10)/10,Math.round((e.clientY-r.top)/scale*10)/10]};
+  cv.addEventListener("pointerdown",e=>{
+    if(e.button>0)return; e.preventDefault();
+    try{cv.setPointerCapture(e.pointerId)}catch(_){}
+    cur={c:tool.c,w:tool.w,e:tool.e,p:[pos(e)],id:e.pointerId}; D.s.push(cur);
+    render();
+  });
+  cv.addEventListener("pointermove",e=>{
+    if(!cur||e.pointerId!==cur.id)return; e.preventDefault();
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+    (evs.length?evs:[e]).forEach(ev=>{
+      const q=pos(ev), p=cur.p[cur.p.length-1];
+      if(Math.hypot(q[0]-p[0],q[1]-p[1])<1.2)return;
+      cur.p.push(q);
+      ctx.globalCompositeOperation=cur.e?"destination-out":"source-over";
+      ctx.strokeStyle=cur.c;ctx.lineWidth=cur.w;ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();
+    });
+  });
+  const up=e=>{if(!cur||e.pointerId!==cur.id)return;delete cur.id;cur=null;render();persist()};
+  cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
+  new ResizeObserver(()=>render()).observe(wrap);
+  return {render};
+}
+function exportDrawing(k){
+  const D=DRAW[k]; if(!hasDraw(k))return null;
+  let maxY=0; D.s.forEach(st=>{if(!st.e)st.p.forEach(p=>{if(p[1]>maxY)maxY=p[1]})});
+  const H=Math.max(160,Math.min(D.h,Math.ceil((maxY+GRID)/GRID)*GRID));
+  const ink=document.createElement("canvas"); ink.width=LW; ink.height=H; const ic=ink.getContext("2d");
+  D.s.forEach(st=>strokePath(ic,st));
+  const out=document.createElement("canvas"); out.width=LW; out.height=H; const oc=out.getContext("2d");
+  oc.fillStyle="#fff"; oc.fillRect(0,0,LW,H); oc.strokeStyle="#d6e2ef"; oc.lineWidth=1;
+  for(let x=0;x<=LW;x+=GRID){oc.beginPath();oc.moveTo(x+.5,0);oc.lineTo(x+.5,H);oc.stroke()}
+  for(let y=0;y<=H;y+=GRID){oc.beginPath();oc.moveTo(0,y+.5);oc.lineTo(LW,y+.5);oc.stroke()}
+  oc.drawImage(ink,0,0);
+  return {data:out.toDataURL("image/jpeg",.9),w:LW,h:H};
+}
+async function loadPhoto(file){
+  let src, w, h;
+  try{ src=await createImageBitmap(file,{imageOrientation:"from-image"}); w=src.width; h=src.height; }
+  catch(e){ src=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)}); w=src.naturalWidth; h=src.naturalHeight; }
+  const m=1600, k=Math.min(1,m/Math.max(w,h));
+  const c=document.createElement("canvas"); c.width=Math.round(w*k); c.height=Math.round(h*k);
+  const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(src,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",.82);
+}
+function rotateData(data){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>{const c=document.createElement("canvas");
+  c.width=i.naturalHeight;c.height=i.naturalWidth;const x=c.getContext("2d");x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(i,0,0);
+  res(c.toDataURL("image/jpeg",.85))};i.onerror=rej;i.src=data})}
+function makePhotos(k,panel){
+  const bar=el("div","add-ph"); const uid="ph_"+k;
+  bar.innerHTML=`<label>📷 Сфотографувати<input type="file" accept="image/*" capture="environment"></label>
+    <label class="alt">🖼 З галереї / файлу<input type="file" accept="image/*" multiple></label>`;
+  const grid=el("div","ph-grid"); const note=el("p","note","Сфотографуй розв’язок у зошиті. Фото має бути чітким, аркуш — рівно в кадрі.");
+  panel.append(bar,grid,note);
+  const persist=()=>{DB.set("photo:"+k,PHOTO[k]);updDots(k);renderChecklist()};
+  function draw(){
+    grid.innerHTML="";
+    PHOTO[k].forEach((d,i)=>{
+      const t=el("div","ph"); const im=new Image(); im.src=d; im.alt=`Фото ${i+1}`; t.appendChild(im);
+      const pb=el("div","pb"); const r=el("button",null,"↻"); r.type="button"; r.title="Повернути";
+      const x=el("button",null,"✕"); x.type="button"; x.title="Видалити";
+      r.onclick=async()=>{PHOTO[k][i]=await rotateData(PHOTO[k][i]);draw();persist()};
+      x.onclick=()=>{if(confirm("Видалити це фото?")){PHOTO[k].splice(i,1);draw();persist()}};
+      pb.append(r,x); t.appendChild(pb); grid.appendChild(t);
+    });
+  }
+  bar.querySelectorAll("input").forEach(inp=>inp.addEventListener("change",async()=>{
+    const files=[...inp.files]; inp.value="";
+    for(const f of files){ if(PHOTO[k].length>=6){toast("Не більше 6 фото в одному полі");break}
+      try{PHOTO[k].push(await loadPhoto(f))}catch(e){toast("Не вдалося відкрити фото")} }
+    draw(); persist();
+  }));
+  return {draw};
+}
+async function initAnswers(){
+  await DB.open();
+  for(const k of ANS_KEYS){
+    DRAW[k]=(await DB.get("draw:"+k))||{h:600,s:[]};
+    PHOTO[k]=(await DB.get("photo:"+k))||[];
+  }
+  document.querySelectorAll("textarea[data-ans]").forEach(ta=>{
+    const k=ta.dataset.ans;
+    const aw=el("div","aw"); ta.parentNode.insertBefore(aw,ta);
+    const tabs=el("div","aw-tabs"); tabs.setAttribute("role","tablist");
+    const names=["⌨ Надрукувати","✍ Написати рукою","📷 Додати фото"];
+    const panels=names.map(()=>el("div","aw-p"));
+    const btns=names.map((n,i)=>{const b=el("button",null,`${n}<span class="dot"></span>`);b.type="button";b.setAttribute("role","tab");
+      b.onclick=()=>show(i);tabs.appendChild(b);return b});
+    DOTS[k]=btns.map(b=>b.querySelector(".dot"));
+    function show(i){btns.forEach((b,j)=>b.setAttribute("aria-selected",i===j));panels.forEach((p,j)=>p.classList.toggle("on",i===j));
+      if(i===1)PADS[k].render()}
+    aw.appendChild(tabs); panels.forEach(p=>aw.appendChild(p));
+    panels[0].appendChild(ta);
+    ta.addEventListener("input",()=>updDots(k));
+    PADS[k]=makePad(k,panels[1]);
+    makePhotos(k,panels[2]).draw();
+    show(has(k)?0:hasDraw(k)?1:hasPhoto(k)?2:0);
+    updDots(k);
+  });
+}
+initAnswers();
+document.getElementById("toSubmit").addEventListener("click",()=>document.querySelector('.tab[data-p="p7"]').click());
+
+function renderChecklist(){
+  const rows=[1,2,3,4].filter(n=>["u","i","z","l"].every(c=>has(c+n))).length;
+  const L2=[["Клас, прізвище, дата",has("cls")&&has("name")&&has("date")],[`Таблиця: заповнено дослідів ${rows} з 4`,rows===4&&has("nu")],
+    ["L сер, L ном і похибка ε",has("lavg")&&has("lnom")&&has("eps")],
+    ["Опрацювання результатів (обчислення)",filled("calc1")&&filled("calc2")&&filled("calc3")&&filled("calc5")],["Висновок",filled("concl")],
+    ["Контрольні запитання",filled("q1")&&filled("q2")&&filled("q3")],["Творче завдання",filled("cr")]];
+  document.getElementById("checklist").innerHTML=L2.map(([t,y])=>`<li><span class="d ${y?"y":""}">${y?"✓":""}</span>${t}</li>`).join("");
+}
+
+/* ================= PDF ================= */
+const PDF_LIBS=[["https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/pdfmake.min.js","https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/vfs_fonts.js"],
+  ["https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js","https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js"]];
+function loadScript(u){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=u;s.onload=res;s.onerror=()=>rej(new Error(u));document.head.appendChild(s)})}
+async function ensurePdf(){
+  for(const set of PDF_LIBS){ if(window.pdfMake&&window.pdfMake.vfs)return;
+    try{ if(!window.pdfMake)await loadScript(set[0]); await loadScript(set[1]); }catch(e){} }
+  if(!window.pdfMake||!window.pdfMake.vfs)throw new Error("pdfmake");
+}
+const clean=t=>String(t||"").replace(/\r/g,"").replace(/[\u{10000}-\u{10FFFF}]/gu,"").replace(/[︎️​-‍]/g,"").replace(/\t/g,"    ");
+const fmtDate=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?`${m[3]}.${m[2]}.${m[1]}`:clean(d)};
+async function svgPng(svgEl,w){
+  const c=svgEl.cloneNode(true); const vb=svgEl.viewBox.baseVal; const h=Math.round(w*vb.height/vb.width);
+  c.setAttribute("width",w); c.setAttribute("height",h); c.setAttribute("xmlns",NS);
+  const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(c));
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const cv=document.createElement("canvas"); cv.width=w; cv.height=h; const x=cv.getContext("2d");
+  x.fillStyle="#fff"; x.fillRect(0,0,w,h); x.drawImage(img,0,0,w,h); return cv.toDataURL("image/png");
+}
+function qText(k){
+  const ta=document.querySelector(`textarea[data-ans="${k}"]`); const box=ta.closest(".q");
+  if(box)return box.querySelector("p").textContent.replace(/\s+/g," ").trim();
+  if(k==="concl")return document.querySelector("#p4 > p").textContent.replace(/\s+/g," ").trim();
+  return "";
+}
+function answerBlock(k){
+  const out=[]; const t=clean(store.a[k]).trim(); const d=exportDrawing(k);
+  if(t)out.push({text:t,margin:[0,2,0,6],preserveLeadingSpaces:true});
+  if(d){ const w=500, h=w*d.h/d.w;
+    out.push(h<640?{stack:[{text:"Записано від руки:",style:"lbl"},{image:d.data,width:w,margin:[0,2,0,8]}],unbreakable:true}
+                  :{stack:[{text:"Записано від руки:",style:"lbl"},{image:d.data,fit:[w,640],alignment:"center",margin:[0,2,0,8]}],unbreakable:true}); }
+  (PHOTO[k]||[]).forEach((p,i)=>{ out.push({stack:[{text:`Фото ${i+1}:`,style:"lbl"},{image:p,fit:[500,600],alignment:"center",margin:[0,2,0,8]}],unbreakable:true}); });
+  if(!out.length)out.push({text:"— не виконано —",color:"#999",italics:true,margin:[0,2,0,6]});
+  return out;
+}
+async function buildDoc(){
+  const a=store.a;
+  const cell=(t,o={})=>({text:clean(t),alignment:"center",...o});
+  const H=["№","ν, Гц","Uₘₐₓ, В","Iₘₐₓ, А","Z, Ом","L, Гн","Lсер, Гн","ε, %"];
+  const body=[[{text:"№",style:"th"},{text:"Частота ν, Гц",style:"th"},{text:"Umax, В",style:"th"},{text:"Imax, А",style:"th"},
+    {text:"Повний опір Z, Ом",style:"th"},{text:"Індуктивність L, Гн",style:"th"},{text:"Lсер, Гн",style:"th"},{text:"Похибка ε, %",style:"th"}]];
+  for(let n=1;n<=4;n++){
+    const r=[cell(n)];
+    r.push(n===1?cell(a.nu,{rowSpan:4,margin:[0,24,0,0]}):{});
+    ["u","i","z","l"].forEach(c=>r.push(cell(a[c+n])));
+    r.push(n===1?cell(a.lavg,{rowSpan:4,margin:[0,24,0,0]}):{});
+    r.push(n===1?cell(a.eps,{rowSpan:4,margin:[0,24,0,0]}):{});
+    body.push(r);
+  }
+  let q2img=null; try{q2img=await svgPng(document.getElementById("miniq"),1000)}catch(e){}
+  const F=t=>({text:t,alignment:"center",italics:true,fontSize:12,margin:[0,0,0,4]});
+  const sec=(title,k,extra)=>{const q=qText(k);return[{text:title,style:"h2",headlineLevel:1},...(q?[{text:q,style:"q"}]:[]),...(extra||[]),...answerBlock(k)]};
+  const who=clean(a.name).trim();
+  const content=[
+    {text:[{text:"Прізвище та ім’я: ",bold:true},clean(a.name)]},
+    {columns:[{text:[{text:"Клас: ",bold:true},clean(a.cls)],width:"auto"},{text:[{text:"Дата: ",bold:true},fmtDate(a.date)||"—"],width:"auto"},
+      {text:`Код варіанта: ${CODE}`,fontSize:9,color:"#666",alignment:"right",width:"*",margin:[0,2,0,0]}],columnGap:28,margin:[0,3,0,0]},
+    {text:"ЕКСПЕРИМЕНТАЛЬНА РОБОТА № 4",style:"h1"},
+    {text:[{text:"Тема. ",bold:true},"Вимірювання індуктивності котушки."]},
+    {text:[{text:"Мета: ",bold:true},"експериментально визначити індуктивність котушки та порівняти із номінальним значенням."]},
+    {text:[{text:"Обладнання: ",bold:true},"інтерактивна модель кола змінного струму (джерело змінної напруги, вольтметр і амперметр змінного струму, котушка змінної індуктивності, осцилографи, ключ, з’єднувальні дроти)."],margin:[0,0,0,6]},
+    {text:"Результати вимірювань і обчислень",style:"h2",headlineLevel:1},
+    {table:{headerRows:1,widths:[16,40,"*","*","*","*",48,48],body,dontBreakRows:true},
+     layout:{hLineColor:"#444",vLineColor:"#444",paddingTop:()=>5,paddingBottom:()=>5},fontSize:10,margin:[0,2,0,8]},
+    {text:"Опрацювання результатів експерименту",style:"h1s",headlineLevel:1},
+    ...sec("1. Повний опір","calc1",[F("Z = Umax / Imax")]),
+    ...sec("2. Індуктивність котушки","calc2",[F("L = Z / (2πν)")]),
+    ...sec("3. Середнє значення індуктивності","calc3",[F("Lсер = (L1 + L2 + L3 + L4) / 4")]),
+    {text:"4. Номінальне значення індуктивності",style:"h2",headlineLevel:1},
+    {text:[{text:"Lном = ",italics:true},clean(a.lnom)?clean(a.lnom)+" Гн":{text:"— не записано —",color:"#999",italics:true}],margin:[0,2,0,6]},
+    ...sec("5. Відносна похибка","calc5",[F("ε = |1 − Lсер / Lном| · 100 %")]),
+    ...sec("Аналіз експерименту та його результатів (висновок)","concl"),
+    {text:"Контрольні запитання",style:"h1s",headlineLevel:1},
+    ...sec("Запитання 1","q1"),
+    ...sec("Запитання 2","q2",q2img?[{image:q2img,width:280,alignment:"center",margin:[0,2,0,6]}]:[]),
+    ...sec("Запитання 3","q3"),
+    {text:"Творче завдання",style:"h1s",headlineLevel:1},
+    ...sec("Завдання","cr")
+  ];
+  return {pageSize:"A4",pageMargins:[40,40,40,46],content,
+    pageBreakBefore:(node,next)=>node.headlineLevel===1&&next.filter(n=>!n.headlineLevel).length<2,
+    info:{title:`Експериментальна робота № 4 — ${who}`,author:who,subject:"Вимірювання індуктивності котушки"},
+    footer:(p,n)=>({text:`Експериментальна робота № 4 · ${who} · сторінка ${p} з ${n}`,alignment:"center",fontSize:8,color:"#777",margin:[0,16,0,0]}),
+    defaultStyle:{font:"Roboto",fontSize:11,lineHeight:1.2},
+    styles:{h1:{fontSize:15,bold:true,alignment:"center",margin:[0,6,0,8]},h1s:{fontSize:13,bold:true,alignment:"center",margin:[0,12,0,2]},
+      h2:{fontSize:12.5,bold:true,margin:[0,10,0,3]},q:{italics:true,color:"#333",fontSize:10.5,margin:[0,0,0,4]},
+      th:{bold:true,fillColor:"#eeeeee",alignment:"center",fontSize:9},lbl:{fontSize:9,color:"#666",margin:[0,4,0,0]}}};
+}
+
+let lastUrl=null;
+document.getElementById("pdfBtn").addEventListener("click",async()=>{
+  const st=document.getElementById("pdfStatus"), out=document.getElementById("pdfOut"), btn=document.getElementById("pdfBtn");
+  st.className="status"; out.classList.remove("on");
+  if(!has("name")||!has("cls")){st.className="status err";st.textContent="Спочатку впиши клас і прізвище та ім’я (вкладка «Хід роботи»).";return}
+  btn.disabled=true; st.textContent="Формую PDF…";
+  try{
+    await ensurePdf();
+    const dd=await buildDoc();
+    const blob=await new Promise((res,rej)=>{try{pdfMake.createPdf(dd).getBlob(res)}catch(e){rej(e)}});
+    if(lastUrl)URL.revokeObjectURL(lastUrl); lastUrl=URL.createObjectURL(blob);
+    const fname=("Експ4_"+clean(store.a.name)+"_"+clean(store.a.cls)).replace(/[^0-9A-Za-zА-Яа-яЁёІіЇїЄєҐґ_\- ]+/g,"").trim().replace(/\s+/g,"_")+".pdf";
+    const dl=document.getElementById("pdfDl"); dl.href=lastUrl; dl.download=fname;
+    document.getElementById("pdfView").href=lastUrl;
+    const file=new File([blob],fname,{type:"application/pdf"}); const sh=document.getElementById("pdfShare");
+    sh.hidden=!(navigator.canShare&&navigator.canShare({files:[file]}));
+    sh.onclick=()=>navigator.share({files:[file],title:fname}).catch(()=>{});
+    out.classList.add("on"); st.textContent=`Готово: ${fname} (${Math.max(1,Math.round(blob.size/1024))} КБ)`;
+  }catch(e){
+    st.className="status err"; st.textContent=/pdfmake|https?:/.test(e&&e.message||"")?"Не вдалося завантажити модуль PDF. Перевір інтернет і спробуй ще раз.":"Помилка під час створення PDF. Спробуй ще раз.";
+    console.error(e);
+  }finally{btn.disabled=false}
+});
+
+
+})();
+</script>
+</body>
+</html>

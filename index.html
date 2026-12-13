@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<title>Фізична лабораторія · 11 клас</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@600;700;800&display=swap">
+<style>
+/* Дашборд: фон-картинка — це сама лабораторія, кнопки робіт стоять у скляній панелі під написом «Фізична лабораторія 11». */
+:root{
+  color-scheme:light;
+  --ink:#14213d; --blue:#2563eb; --cyan:#38bdf8; --gold:#ffc23c; --gold-deep:#d99413;
+  --glass:rgba(16,32,72,.42);
+  --f-display:"Unbounded","Arial Black",sans-serif;
+  --f-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:#7fb6ef url("67hil6hj444.png") center 0 / cover no-repeat fixed;
+  color:#fff;font-family:var(--f-body);
+}
+.stage{
+  min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-top:clamp(120px,24vh,300px);padding-bottom:32px;
+}
+.panel{
+  width:100%;max-width:680px;
+  background:var(--glass);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);
+  border:2px solid rgba(160,220,255,.55);border-radius:22px;padding:18px 18px 20px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.15) inset,0 18px 44px rgba(10,20,60,.35),0 0 32px rgba(56,189,248,.35);
+}
+.panel h2{margin:0 0 14px;text-align:center;font:800 clamp(15px,2.2vw,20px)/1.2 var(--f-display);letter-spacing:.03em;
+  text-transform:uppercase;text-shadow:0 2px 10px rgba(0,30,90,.6)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.lab{
+  position:relative;display:flex;align-items:center;gap:14px;min-width:0;padding:14px 16px;border-radius:18px;
+  text-decoration:none;color:var(--ink);
+  background:linear-gradient(180deg,#ffffff 0%,#e8f3ff 100%);
+  border:2px solid #fff;box-shadow:0 6px 0 #7aa7d9,0 14px 24px rgba(0,20,70,.35);
+  transition:transform .12s ease,box-shadow .12s ease;
+}
+.lab:hover{transform:translateY(-3px);box-shadow:0 9px 0 #7aa7d9,0 18px 28px rgba(0,20,70,.4),0 0 22px rgba(56,189,248,.6)}
+.lab:active{transform:translateY(5px);box-shadow:0 1px 0 #7aa7d9,0 4px 8px rgba(0,20,70,.3)}
+.lab:focus-visible{outline:4px solid var(--gold);outline-offset:4px}
+.num{flex:none;width:56px;height:56px;border-radius:14px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(160deg,var(--cyan),var(--blue));font:800 24px/1 var(--f-display);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+.txt{min-width:0;display:flex;flex-direction:column;gap:3px}
+.kicker{font:800 11.5px/1.2 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:#3b5a8a}
+.name{font:800 clamp(15px,1.9vw,17px)/1.2 var(--f-display);text-wrap:balance}
+.go{margin-left:auto;flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--gold);font-size:16px}
+.note{margin:14px 0 0;text-align:center;font-size:13px;font-weight:700;opacity:.95;text-shadow:0 1px 6px rgba(0,20,60,.7)}
+@media (max-width:640px){
+  body{background:url("67hil6hj444.png") center 0 / 100% auto no-repeat scroll,linear-gradient(180deg,#bcd6f3 0,#e6eefa 60%,#f4f7fc 100%)}
+  .stage{padding-top:calc(56.3vw + 14px)}
+  .panel{background:rgba(20,40,90,.78)}
+}
+@media (prefers-reduced-motion:reduce){.lab{transition:none}.lab:hover{transform:none}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <section class="panel" aria-labelledby="pick">
+    <h2 id="pick">Обери роботу</h2>
+    <nav class="grid" id="labs"></nav>
+    <p class="note">Натисни на кнопку, щоб відкрити роботу</p>
+  </section>
+</main>
+<script>
+/* Щоб додати нову роботу, допишіть рядок у цей список
+   і покладіть файл поруч із цією сторінкою. */
+const LABS = [
+  { num: 4, kind: "Експериментальна робота", file: "Експериментальна-робота-4.html", title: "Вимірювання індуктивності котушки" },
+];
+
+const box = document.getElementById("labs");
+LABS.sort((a, b) => a.num - b.num).forEach(lab => {
+  const a = document.createElement("a");
+  a.className = "lab";
+  a.href = encodeURI(lab.file);
+  a.innerHTML =
+    '<span class="num"></span>' +
+    '<span class="txt"><span class="kicker"></span><span class="name"></span></span>' +
+    '<span class="go" aria-hidden="true">▶</span>';
+  a.querySelector(".num").textContent = lab.num;
+  a.querySelector(".kicker").textContent = lab.kind + " № " + lab.num;
+  a.querySelector(".name").textContent = lab.title;
+  box.appendChild(a);
+});
+</script>
+</body>
+</html>
